@@ -1,4 +1,43 @@
-const CACHE_NAME = 'gym-pro-v1';
-const ASSETS = ['/', '/index.html', 'https://unpkg.com/vant@4/lib/index.css', 'https://unpkg.com/vue@3/dist/vue.global.js', 'https://unpkg.com/vant@4/lib/vant.min.js'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); });
-self.addEventListener('fetch', (e) => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });
+const CACHE_NAME = 'gym-pro-v3';
+const ASSETS = [
+    './',
+    './index.html',
+    './manifest.json',
+    './icon-192.png',
+    './icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+            )
+        ).then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
+    event.respondWith(
+        caches.match(event.request).then((cached) => {
+            const networkFetch = fetch(event.request)
+                .then((res) => {
+                    if (res && res.status === 200 && res.type === 'basic') {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return res;
+                })
+                .catch(() => cached);
+            return cached || networkFetch;
+        })
+    );
+});

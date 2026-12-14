@@ -3,267 +3,2538 @@
 <head>
     <meta charset="UTF-8">
     <title>肌肉 Pro - 极简圆点版</title>
-    
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="https://via.placeholder.com/180">
+    <meta name="apple-mobile-web-app-title" content="肌肉 Pro">
+    <link rel="apple-touch-icon" href="./icon-192.png">
 
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#000000">
 
-    <link rel="stylesheet" href="https://unpkg.com/vant@4/lib/index.css" />
     <style>
-        /* 全局样式：适配刘海屏和底部黑条 */
-        body { 
-            background: #000; color: #fff; margin: 0; padding: 20px; 
-            font-family: -apple-system, system-ui, sans-serif; 
-            padding-top: calc(20px + env(safe-area-inset-top)); 
-            padding-bottom: calc(120px + env(safe-area-inset-bottom)); 
+        :root {
+            --bg: #000000;
+            --card: #1c1c1e;
+            --card-2: #242426;
+            --border: #2c2c2e;
+            --text: #ffffff;
+            --muted: #8e8e93;
+            --dim: #525257;
+            --green: #32d74b;
+            --red: #ff375f;
+            --blue: #007aff;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
             box-sizing: border-box;
-            overscroll-behavior: none; /* 禁用橡皮筋效果，更像 native app */
         }
-        
-        /* 顶部对称正方形对齐 (完美对齐不动) */
-        .header { 
-            display: flex; gap: 15px; margin-bottom: 30px; width: 100%;
-        }
-        .weight-box { 
-            flex: 1; aspect-ratio: 1 / 1; background: #1c1c1e; border-radius: 20px; padding: 18px; border: 1px solid #2c2c2e; position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; 
-        }
-        .weight-box::after { content: 'GOAL >'; position: absolute; right: 12px; top: 12px; font-size: 10px; color: #32d74b; font-weight: bold; }
-        .weight-num { font-size: 42px; font-weight: 900; color: #fff; line-height: 1; margin: 10px 0; letter-spacing: -2px; }
-        
-        .anime-box { 
-            flex: 1; aspect-ratio: 1 / 1; background: #1c1c1e; border-radius: 20px; overflow: hidden; border: 1px solid #2c2c2e; box-sizing: border-box;
-        }
-        .anime-box img { width: 100%; height: 100%; object-fit: cover; }
-        
-        /* 训练记录卡片 */
-        .card { 
-            background: #1c1c1e; border-radius: 16px; padding: 18px; margin-bottom: 15px; position: relative; overflow: hidden; border: 1px solid #2c2c2e; transition: transform 0.1s; display: flex; align-items: center;
-        }
-        .card:active { transform: scale(0.98); }
-        .card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; display: flex; flex-direction: column; }
-        .stripe-segment { flex: 1; width: 100%; }
-        .card-content { margin-left: 10px; flex: 1; }
-        .card-date { font-size: 11px; color: #444; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
-        .card-part { font-size: 20px; font-weight: 800; margin: 3px 0; color: #fff; }
-        .card-detail { color: #8e8e93; font-size: 14px; line-height: 1.4; }
 
-        /* 弹窗整体背景与适配 */
-        .van-popup { background: #111 !important; border-top: 1px solid #2c2c2e; }
-        .full-container { padding: 30px 25px env(safe-area-inset-bottom); display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
-        
-        /* 体重滑块页面 (保留全套功能) */
-        .big-weight-display { text-align: center; margin: 10px 0 30px; }
-        .big-weight-display .val { font-size: 72px; font-weight: 900; color: #fff; display: block; line-height: 1; letter-spacing: -2px; }
-        .big-weight-display .unit { font-size: 14px; color: #444; font-weight: bold; margin-top: 8px; letter-spacing: 2px; text-transform: uppercase; }
-        
-        .slider-button { width: 28px; height: 28px; background: #fff; border-radius: 50%; box-shadow: 0 0 15px rgba(255,255,255,0.4); border: 2px solid #000; }
-        .confirm-weight-btn { margin: 25px auto 0; width: auto !important; padding: 0 40px !important; height: 48px !important; background: #fff !important; color: #000 !important; border-radius: 24px !important; font-weight: 900 !important; font-size: 15px !important; display: block !important; border: none !important; }
-
-        .history-section { flex: 1; overflow-y: auto; margin-top: 35px; padding-bottom: 20px; }
-        .history-title { font-size: 12px; font-weight: 900; color: #444; border-bottom: 1px solid #2c2c2e; padding-bottom: 12px; margin-bottom: 5px; letter-spacing: 2px; text-transform: uppercase; }
-        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #1c1c1e; }
-        .history-item:active { background: #1c1c1e; }
-        .h-date { font-size: 16px; font-weight: 600; color: #8e8e93; }
-        .h-val { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
-        .h-unit { font-size: 12px; color: #444; margin-left: 4px; font-weight: bold; }
-
-        /* 输入弹窗通用样式 (超大输入文字) */
-        .van-field { background: #1c1c1e !important; border: 1px solid #2c2c2e !important; border-radius: 12px !important; padding: 15px 18px !important; margin-bottom: 12px !important; }
-        .van-field__control { color: #fff !important; font-size: 18px !important; line-height: 1.5 !important; }
-        .van-field__label { color: #8e8e93 !important; font-size: 14px !important; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; width: 50px !important; }
-        .van-field--textarea .van-field__control { min-height: 90px !important; }
-
-        /* 🔥 🔥 🔥 关键微调：极简圆点颜色选择器 */
-        .color-title { color: #444; font-size: 11px; font-weight: 900; margin: 20px 0 12px; letter-spacing: 1px; text-transform: uppercase; padding-left: 5px; }
-        
-        .color-grid { 
-            display: flex; /* 改为 flex 布局，更灵活自适应 */
-            flex-wrap: wrap;
-            gap: 15px; /* 圆点之间的间距加大，更有呼吸感 */
-            margin: 15px 0 30px; 
-            justify-content: center; /* 居中排列 */
-            padding: 0 10px;
+        html, body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+            overscroll-behavior: none;
+            -webkit-font-smoothing: antialiased;
         }
-        
-        .color-block { 
-            width: 24px; /* 显著缩小直径 */
-            height: 24px; 
-            border-radius: 50%; /* 必须是纯圆形 */
-            border: 2px solid transparent; /* 预留边框空间 */
-            transition: 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); /* 增加微妙的弹性动画 */
+
+        body {
+            padding: 18px;
+            padding-top: calc(18px + env(safe-area-inset-top));
+            padding-bottom: calc(116px + env(safe-area-inset-bottom));
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== 顶部双卡 ==================== */
+        .header {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .weight-box {
+            flex: 1;
+            aspect-ratio: 1 / 1;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
-            box-sizing: border-box;
+            transition: transform 0.12s;
+        }
+
+        .weight-box:active {
+            transform: scale(0.97);
+        }
+
+        .weight-goal-badge {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            font-size: 10px;
+            color: var(--green);
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+
+        .weight-label {
+            font-size: 10px;
+            color: var(--dim);
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .weight-num {
+            font-size: 40px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            margin: 9px 0 7px;
+            letter-spacing: -2px;
+            white-space: nowrap;
+        }
+
+        .weight-num small {
+            font-size: 15px;
+            color: var(--dim);
+            font-weight: 800;
+            letter-spacing: 0;
+            margin-left: 2px;
+        }
+
+        .weight-updated {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .weight-diff-pill {
+            margin-top: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--green);
+            background: rgba(50, 215, 75, 0.12);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .anime-box {
+            flex: 1;
+            aspect-ratio: 1 / 1;
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.12s;
             position: relative;
         }
-        
-        /* 选中时的圆圈特效 */
-        .color-block.active { 
-            border-color: #fff; /* 选中时加白色外圈 */
-            transform: scale(1.15) translateY(-2px); /* 放大并轻微浮起 */
-            box-shadow: 0 4px 15px rgba(255,255,255,0.2); /* 淡淡的霓虹光晕 */
+
+        .anime-box:active {
+            transform: scale(0.97);
         }
-        /* 选中时的微小勾选反馈 (可选，若追求极致极简可注释掉) */
-        .color-block.active::after {
-            content: '';
+
+        .anime-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ==================== 极简圆点日历卡片 ==================== */
+        .cal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 15px 14px 12px;
+            margin-bottom: 18px;
+        }
+
+        .cal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .cal-month-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-nav-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: #141416;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .cal-nav-btn:active {
+            background: var(--border);
+        }
+
+        .cal-month-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            min-width: 82px;
+            text-align: center;
+        }
+
+        .cal-right-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-stat-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--green);
+            background: rgba(50, 215, 75, 0.12);
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+
+        .cal-toggle-btn {
+            border: 1px solid var(--border);
+            background: #141416;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .cal-toggle-btn:active {
+            color: #fff;
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .cal-weekdays span {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--dim);
+            letter-spacing: 0.5px;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px 2px;
+        }
+
+        .cal-day {
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid transparent;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+        .cal-day.empty {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .cal-day .day-num {
+            font-size: 13px;
+            font-weight: 700;
+            color: #d1d1d6;
+            line-height: 1;
+        }
+
+        .cal-day.today {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .cal-day.today .day-num {
+            color: #fff;
+            font-weight: 900;
+        }
+
+        .cal-day.selected {
+            background: #fff;
+            border-color: #fff;
+        }
+
+        .cal-day.selected .day-num {
+            color: #000;
+            font-weight: 900;
+        }
+
+        .cal-dots {
+            display: flex;
+            gap: 3px;
+            margin-top: 4px;
+            height: 5px;
+            align-items: center;
+        }
+
+        .cal-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+
+        .cal-day.selected .cal-dot {
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+        }
+
+        .cal-weight-mark {
             position: absolute;
+            top: 4px;
+            right: 5px;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--green);
+            opacity: 0.85;
+        }
+
+        .cal-day.selected .cal-weight-mark {
+            background: #000;
+        }
+
+        /* 筛选状态条 */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #141416;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .filter-bar-left {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .filter-bar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mini-pill-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .mini-pill-primary {
+            background: #fff;
+            color: #000;
+        }
+
+        .mini-pill-ghost {
+            background: #242426;
+            color: var(--muted);
+        }
+
+        /* ==================== 训练记录卡片 ==================== */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 13px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-stripe {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stripe-segment {
+            flex: 1;
+            width: 100%;
+        }
+
+        .card-content {
+            margin-left: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-date {
+            font-size: 11px;
+            color: var(--dim);
+            font-weight: 900;
+            letter-spacing: 0.8px;
+        }
+
+        .card-sets-badge {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .card-part {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 3px 0 6px;
+            color: #fff;
+            word-break: break-word;
+        }
+
+        .card-detail {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--dim);
+            font-size: 13px;
+            font-weight: 600;
+            background: #111;
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+
+        .empty-state button {
+            margin-top: 12px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* ==================== 右下角悬浮加号 ==================== */
+        .plus-btn {
+            position: fixed;
+            bottom: calc(28px + env(safe-area-inset-bottom));
+            right: 24px;
+            width: 58px;
+            height: 58px;
+            background: #fff;
+            color: #000;
+            border: none;
+            box-shadow: 0 10px 35px rgba(255, 255, 255, 0.22);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            line-height: 1;
+            z-index: 90;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.12s;
+            padding: 0;
+        }
+
+        .plus-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* ==================== 底部抽屉弹窗 ==================== */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.76);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .sheet-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sheet-overlay.higher {
+            z-index: 230;
+        }
+
+        .sheet-panel {
+            width: 100%;
+            max-width: 520px;
+            background: #111;
+            border-top: 1px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            position: relative;
+            transform: translateY(100%);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sheet-overlay.open .sheet-panel {
+            transform: translateY(0);
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 20px 10px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .sheet-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sheet-close {
+            position: absolute;
+            right: 16px;
             top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 8px;
-            height: 8px;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #1c1c1e;
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .sheet-close:active {
+            color: #fff;
+        }
+
+        .sheet-body {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px 20px calc(24px + env(safe-area-inset-bottom));
+        }
+
+        /* ==================== 体重页（精准输入 + 微调 + 趋势图） ==================== */
+        .weight-editor-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px 16px;
+            margin-bottom: 16px;
+        }
+
+        .weight-input-wrap {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .big-weight-input {
+            width: 170px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--border);
+            color: #fff;
+            font-size: 56px;
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: -2px;
+            outline: none;
+            padding: 0 4px 4px;
+            font-family: inherit;
+        }
+
+        .big-weight-input:focus {
+            border-bottom-color: #fff;
+        }
+
+        .big-weight-unit {
+            font-size: 16px;
+            color: var(--dim);
+            font-weight: 800;
+        }
+
+        .stepper-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .step-btn {
+            height: 40px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: #141416;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .step-btn:active {
+            background: #2c2c2e;
+            transform: scale(0.96);
+        }
+
+        .weight-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--border);
+            outline: none;
+            margin: 6px 0 16px;
+        }
+
+        .weight-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
             background: #fff;
             border-radius: 50%;
-            display: none; /* 暂时隐藏勾选点，只保留外圈特效，更高级 */
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+            border: 2px solid #000;
+            cursor: pointer;
         }
 
-        /* 按钮组优化 (等宽) */
-        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
-        .btn-item { flex: 1; height: 55px; border-radius: 12px; font-weight: 800; font-size: 16px; border: none; }
-        .btn-save { background: #fff !important; color: #000 !important; }
-        .btn-delete { background: rgba(255, 55, 95, 0.1) !important; color: #ff375f !important; border: 1px solid rgba(255, 55, 95, 0.3) !important; }
+        .weight-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+            border: 2px solid #000;
+            cursor: pointer;
+        }
 
-        /* 加号按钮适配沉浸式安全区 */
-        .plus-btn { position:fixed; bottom:calc(30px + env(safe-area-inset-bottom)); right:30px; width:60px; height:60px; background: #fff; color: #000; border: none; box-shadow: 0 10px 40px rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; z-index: 99; font-weight: bold; }
+        .weight-date-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .inline-date-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #141416;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .inline-date-chip input[type="date"] {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .confirm-weight-btn {
+            width: 100%;
+            height: 48px;
+            background: #fff;
+            color: #000;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .confirm-weight-btn:active {
+            transform: scale(0.98);
+        }
+
+        .goal-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .goal-row-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: 0.5px;
+        }
+
+        .goal-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .goal-input {
+            width: 72px;
+            background: #141416;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            text-align: center;
+            padding: 5px 6px;
+            outline: none;
+        }
+
+        .goal-save-btn {
+            background: rgba(50, 215, 75, 0.16);
+            color: var(--green);
+            border: 1px solid rgba(50, 215, 75, 0.35);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .sparkline-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .sparkline-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--dim);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .history-title {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--dim);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 4px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 4px;
+            border-bottom: 1px solid #1c1c1e;
+            cursor: pointer;
+        }
+
+        .history-item:active {
+            background: var(--card);
+        }
+
+        .h-date {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .h-right {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .h-delta {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .h-delta.down { color: var(--green); }
+        .h-delta.up { color: #ff9f0a; }
+        .h-delta.flat { color: var(--dim); }
+
+        .h-val {
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .h-unit {
+            font-size: 11px;
+            color: var(--dim);
+            margin-left: 3px;
+            font-weight: 700;
+        }
+
+        /* ==================== 新建/编辑训练弹窗（结构化快捷录入） ==================== */
+        .section-label {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 14px 0 8px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: #d1d1d6;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s, background 0.12s, border-color 0.12s;
+        }
+
+        .chip:active {
+            transform: scale(0.95);
+        }
+
+        .chip.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        .chip-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .preset-chip {
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: #171719;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .preset-chip:active {
+            background: #2c2c2e;
+            color: #fff;
+        }
+
+        .copy-last-btn {
+            border: none;
+            background: rgba(50, 215, 75, 0.14);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .field-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .field-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            width: 42px;
+            flex-shrink: 0;
+        }
+
+        .field-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            width: 100%;
+            padding: 0;
+        }
+
+        .field-input::placeholder {
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* 动作行编辑器 */
+        .exercise-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ex-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 12px;
+        }
+
+        .ex-row-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .ex-name-input {
+            flex: 1;
+            background: #141416;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 8px 10px;
+            outline: none;
+            font-family: inherit;
+            min-width: 0;
+        }
+
+        .ex-name-input:focus {
+            border-color: #fff;
+        }
+
+        .ex-remove-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 55, 95, 0.25);
+            background: rgba(255, 55, 95, 0.08);
+            color: var(--red);
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .ex-metrics {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ex-metric-box {
+            background: #141416;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ex-metric-box span {
+            font-size: 10px;
+            color: var(--dim);
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .ex-metric-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+            font-family: inherit;
+            padding: 0;
+        }
+
+        .ex-x {
+            color: var(--dim);
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .add-ex-btn {
+            width: 100%;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px dashed #3a3a3c;
+            background: #141416;
+            color: #d1d1d6;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .add-ex-btn:active {
+            background: var(--card);
+        }
+
+        /* 极简圆点颜色选择器 */
+        .color-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 8px 0 20px;
+            justify-content: center;
+            padding: 0 6px;
+        }
+
+        .color-block {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            transition: 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            cursor: pointer;
+        }
+
+        .color-block.active {
+            border-color: #fff;
+            transform: scale(1.18) translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.22);
+        }
+
+        /* 底部按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .btn-item {
+            flex: 1;
+            height: 52px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-item:active {
+            transform: scale(0.97);
+        }
+
+        .btn-save {
+            background: #fff;
+            color: #000;
+        }
+
+        .btn-delete {
+            background: rgba(255, 55, 95, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(255, 55, 95, 0.3);
+        }
+
+        /* 确认弹窗 */
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .confirm-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .confirm-box {
+            width: 100%;
+            max-width: 290px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transform: scale(0.94);
+            transition: transform 0.18s ease;
+        }
+
+        .confirm-overlay.open .confirm-box {
+            transform: scale(1);
+        }
+
+        .confirm-msg {
+            padding: 26px 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .confirm-actions {
+            display: flex;
+            border-top: 1px solid var(--border);
+        }
+
+        .confirm-btn {
+            flex: 1;
+            height: 48px;
+            background: transparent;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .confirm-btn + .confirm-btn {
+            border-left: 1px solid var(--border);
+        }
+
+        .confirm-cancel { color: var(--muted); }
+        .confirm-ok { color: var(--red); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.92);
+            background: rgba(28, 28, 30, 0.95);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 400;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
     </style>
 </head>
 <body>
 
 <div id="app">
+    <!-- 顶部体重 + 照片 -->
     <div class="header">
-        <div class="weight-box" @click="openWeightManager">
-            <div style="font-size:10px; color:#444; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">BODY MASS</div>
-            <div class="weight-num">{{ weight }} <small style="font-size:16px; color:#444; font-weight: bold;">KG</small></div>
-            <div style="font-size:11px; color:#8e8e93; font-weight: 500;">最后更新: {{ lastUpdateDate }}</div>
+        <div class="weight-box" id="weightBox">
+            <span class="weight-goal-badge" id="goalBadge">GOAL &gt;</span>
+            <div class="weight-label">BODY MASS</div>
+            <div class="weight-num"><span id="weightValue">68.5</span><small>KG</small></div>
+            <div class="weight-updated">最后更新: <span id="lastUpdateText">尚未记录</span></div>
+            <div class="weight-diff-pill hidden" id="goalDiffPill"></div>
         </div>
-        <div class="anime-box" @click="triggerUpload">
-            <img :src="avatarImage" alt="动力小人">
-        </div>
-    </div>
-
-    <div v-for="(item, index) in logs" :key="index" class="card" @click="editCard(index)">
-        <div class="card-stripe">
-            <div v-for="c in (item.colors || ['#007aff'])" :key="c" class="stripe-segment" :style="{ background: c }"></div>
-        </div>
-        <div class="card-content">
-            <div class="card-date">{{ item.date }}</div>
-            <div class="card-part">{{ item.part }}</div>
-            <div class="card-detail">{{ item.detail }}</div>
+        <div class="anime-box" id="avatarBox">
+            <img id="avatarImg" alt="动力照片">
         </div>
     </div>
 
-    <van-popup v-model:show="showWeightPopup" position="bottom" round closeable style="height: 95%">
-        <div class="full-container">
-            <div class="big-weight-display">
-                <span class="val">{{ tempWeight }}</span>
-                <span class="unit">KILOGRAMS</span>
+    <!-- 极简圆点打卡日历 -->
+    <div class="cal-card">
+        <div class="cal-top">
+            <div class="cal-month-nav">
+                <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上个月">&lsaquo;</button>
+                <div class="cal-month-title" id="calMonthTitle">2026年12月</div>
+                <button class="cal-nav-btn" id="calNextBtn" type="button" aria-label="下个月">&rsaquo;</button>
             </div>
-            <van-slider v-model="tempWeight" :min="40" :max="150" :step="0.1" active-color="#fff" bar-height="8px">
-                <template #button><div class="slider-button"></div></template>
-            </van-slider>
-            <van-button class="confirm-weight-btn" @click="saveWeight">确认今日数据</van-button>
-            <div class="history-section">
-                <div class="history-title">HISTORY LOGS</div>
-                <div v-for="(h, i) in weightHistory" :key="i" class="history-item" @click="openEditHistory(i)">
-                    <span class="h-date">{{ h.date }}</span>
-                    <span class="h-val">{{ h.val }}<span class="h-unit">KG</span></span>
-                </div>
+            <div class="cal-right-tools">
+                <span class="cal-stat-badge" id="calStatBadge">本月 0 天</span>
+                <button class="cal-toggle-btn" id="calModeBtn" type="button">收起</button>
             </div>
         </div>
-    </van-popup>
-
-    <van-popup v-model:show="showEditHistoryPopup" position="bottom" round closeable style="height: 40%">
-        <div class="form-container" style="padding: 30px 25px;">
-            <div style="font-size: 16px; font-weight: 900; margin-bottom: 20px; text-align: center;">编辑记录 ({{ historyEditData.date }})</div>
-            <van-field v-model="historyEditData.val" type="number" label="体重"></van-field>
-            <div class="btn-group">
-                <van-button class="btn-item btn-delete" @click="deleteHistoryItem">删除</van-button>
-                <van-button class="btn-item btn-save" @click="confirmEditHistory">保存修改</van-button>
-            </div>
+        <div class="cal-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
         </div>
-    </van-popup>
+        <div class="cal-grid" id="calGrid"></div>
+    </div>
 
-    <van-popup v-model:show="showAddPopup" position="bottom" round closeable style="height: 92%">
-        <div class="form-container" style="padding: 25px;">
-            <div style="font-size: 18px; font-weight: 900; margin-bottom: 25px; text-align: center; color: #fff; text-transform: uppercase; letter-spacing: 1px;">RECORD WORKOUT</div>
-            
-            <van-field v-model="newLog.part" label="部位" placeholder="胸部/引体挑战"></van-field>
-            <van-field v-model="newLog.detail" label="详情" type="textarea" rows="3" placeholder="重量、组数与次数..."></van-field>
-            
-            <div class="color-title">TAG COLORS (MAX 2)</div>
-            <div class="color-grid">
-                <div v-for="c in colorOptions" :key="c" class="color-block" :class="{ active: selectedColors.includes(c) }" :style="{ background: c }" @click="toggleColor(c)"></div>
-            </div>
-            
-            <div class="btn-group">
-                <van-button v-if="isEditing" class="btn-item btn-delete" @click="deleteCard">删除</van-button>
-                <van-button class="btn-item btn-save" @click="saveWorkout">保存记录</van-button>
-            </div>
+    <!-- 日历选中某天时的筛选条 -->
+    <div class="filter-bar hidden" id="filterBar">
+        <span class="filter-bar-left" id="filterBarText"></span>
+        <div class="filter-bar-actions">
+            <button class="mini-pill-btn mini-pill-primary" id="filterAddBtn" type="button">+ 记这天</button>
+            <button class="mini-pill-btn mini-pill-ghost" id="filterClearBtn" type="button">看全部</button>
         </div>
-    </van-popup>
+    </div>
 
-    <div class="plus-btn" @click="openAddMode">+</div>
+    <!-- 训练记录列表 -->
+    <div id="logsContainer"></div>
+
+    <button class="plus-btn" id="plusBtn" type="button" aria-label="新增训练记录">+</button>
 </div>
 
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-<script src="https://unpkg.com/vant@4/lib/vant.min.js"></script>
+<!-- 体重管理弹窗 -->
+<div class="sheet-overlay" id="weightSheet">
+    <div class="sheet-panel" style="height: 94%;">
+        <div class="sheet-header">
+            <div class="sheet-title">BODY MASS</div>
+            <button class="sheet-close" type="button" data-close="weightSheet" aria-label="关闭">&times;</button>
+        </div>
+        <div class="sheet-body">
+            <div class="weight-editor-card">
+                <div class="weight-input-wrap">
+                    <input class="big-weight-input" id="directWeightInput" type="number" step="0.1" inputmode="decimal" value="68.5">
+                    <span class="big-weight-unit">KG</span>
+                </div>
+                <div class="stepper-row">
+                    <button class="step-btn" type="button" data-step="-1">-1</button>
+                    <button class="step-btn" type="button" data-step="-0.1">-0.1</button>
+                    <button class="step-btn" type="button" data-step="0.1">+0.1</button>
+                    <button class="step-btn" type="button" data-step="1">+1</button>
+                </div>
+                <input class="weight-slider" id="weightSlider" type="range" min="40" max="150" step="0.1" value="68.5">
+                <div class="weight-date-row">
+                    <div class="inline-date-chip">
+                        <span>日期</span>
+                        <input id="weightDateInput" type="date">
+                    </div>
+                    <span style="font-size:11px; color:var(--dim); font-weight:700;">点击数字可直接输入</span>
+                </div>
+                <button class="confirm-weight-btn" id="saveWeightBtn" type="button">记录体重</button>
+            </div>
+
+            <div class="goal-row">
+                <span class="goal-row-label">GOAL 目标体重</span>
+                <div class="goal-input-group">
+                    <input class="goal-input" id="goalWeightInput" type="number" step="0.1" inputmode="decimal" placeholder="如 65">
+                    <span style="font-size:12px; color:var(--dim); font-weight:800;">KG</span>
+                    <button class="goal-save-btn" id="saveGoalBtn" type="button">设定</button>
+                </div>
+            </div>
+
+            <div class="sparkline-card hidden" id="sparklineCard">
+                <div class="sparkline-head">
+                    <span>RECENT TREND</span>
+                    <span id="sparklineRange"></span>
+                </div>
+                <svg id="sparklineSvg" viewBox="0 0 300 72" style="width:100%; height:72px; display:block;"></svg>
+            </div>
+
+            <div class="history-title">HISTORY LOGS</div>
+            <div id="weightHistoryList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑单条体重历史 -->
+<div class="sheet-overlay higher" id="editHistorySheet">
+    <div class="sheet-panel" style="max-height: 58%;">
+        <div class="sheet-header">
+            <div class="sheet-title" id="editHistoryTitle">编辑记录</div>
+            <button class="sheet-close" type="button" data-close="editHistorySheet" aria-label="关闭">&times;</button>
+        </div>
+        <div class="sheet-body">
+            <div class="field-row">
+                <label class="field-label" for="historyWeightInput">体重</label>
+                <input class="field-input" id="historyWeightInput" type="number" step="0.1" inputmode="decimal" placeholder="例如 70.1">
+            </div>
+            <div class="btn-group">
+                <button class="btn-item btn-delete" id="deleteHistoryBtn" type="button">删除</button>
+                <button class="btn-item btn-save" id="confirmHistoryBtn" type="button">保存修改</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新建/编辑训练记录弹窗 -->
+<div class="sheet-overlay" id="workoutSheet">
+    <div class="sheet-panel" style="height: 94%;">
+        <div class="sheet-header">
+            <div class="sheet-title" id="workoutSheetTitle">RECORD WORKOUT</div>
+            <button class="sheet-close" type="button" data-close="workoutSheet" aria-label="关闭">&times;</button>
+        </div>
+        <div class="sheet-body">
+            <!-- 日期 -->
+            <div class="weight-date-row" style="margin-bottom: 6px;">
+                <div class="inline-date-chip">
+                    <span>训练日期</span>
+                    <input id="workoutDateInput" type="date">
+                </div>
+                <button class="copy-last-btn hidden" id="copyLastBtn" type="button">复制上次同部位</button>
+            </div>
+
+            <!-- 部位快捷选择 -->
+            <div class="section-label"><span>部位（可多选或手填）</span></div>
+            <div class="chip-row" id="partChipRow"></div>
+            <div class="field-row">
+                <label class="field-label" for="partInput">部位</label>
+                <input class="field-input" id="partInput" type="text" placeholder="例如：胸肌 肩">
+            </div>
+
+            <!-- 常用动作快捷添一行 -->
+            <div class="section-label"><span>动作明细（点词条快速添加）</span></div>
+            <div class="chip-row" id="presetExerciseRow"></div>
+            <div class="exercise-list" id="exerciseList"></div>
+            <button class="add-ex-btn" id="addExerciseBtn" type="button">+ 添加一个动作</button>
+
+            <!-- 颜色圆点 -->
+            <div class="section-label"><span>TAG COLORS (MAX 2)</span></div>
+            <div class="color-grid" id="colorGrid"></div>
+
+            <div class="btn-group">
+                <button class="btn-item btn-delete hidden" id="deleteWorkoutBtn" type="button">删除</button>
+                <button class="btn-item btn-save" id="saveWorkoutBtn" type="button">保存记录</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 确认框 -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+        <div class="confirm-msg" id="confirmMsg">确认删除？</div>
+        <div class="confirm-actions">
+            <button class="confirm-btn confirm-cancel" id="confirmCancelBtn" type="button">取消</button>
+            <button class="confirm-btn confirm-ok" id="confirmOkBtn" type="button">确认</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl"></div>
 
 <script>
-    // SW 脚本不动，保持离线启动功能
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js'); }); }
+(() => {
+    'use strict';
 
-    window.onload = function() {
-        const { createApp, ref, reactive } = Vue;
-        const { showConfirmDialog, showToast } = vant;
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
 
-        createApp({
-            setup() {
-                const weight = ref(localStorage.getItem('user_weight') || 68.5);
-                const weightHistory = ref(JSON.parse(localStorage.getItem('weight_history')) || []);
-                const lastUpdateDate = ref(localStorage.getItem('last_update') || '尚未记录');
-                const avatarImage = ref(localStorage.getItem('user_avatar') || 'https://via.placeholder.com/100');
-                const logs = ref(JSON.parse(localStorage.getItem('workout_logs')) || []);
-                
-                const colorOptions = ['#007aff', '#32d74b', '#ff9f0a', '#ff375f', '#bf5af2', '#5e5ce6', '#64d2ff', '#ffd60a', '#8e8e93', '#ffffff'];
-                const selectedColors = ref([]);
-                const showWeightPopup = ref(false);
-                const showAddPopup = ref(false);
-                const showEditHistoryPopup = ref(false);
-                
-                const isEditing = ref(false);
-                const editIndex = ref(-1);
-                const tempWeight = ref(parseFloat(weight.value));
-                const newLog = reactive({ date: '', part: '', detail: '', colors: [] });
-                const historyEditData = reactive({ index: -1, val: '', date: '' });
+    const DEFAULT_AVATAR = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+        '<rect width="200" height="200" fill="#1c1c1e"/>' +
+        '<circle cx="100" cy="82" r="24" fill="#3a3a3c"/>' +
+        '<path d="M56 154c4-24 22-38 44-38s40 14 44 38" fill="#3a3a3c"/>' +
+        '</svg>'
+    );
 
-                const openWeightManager = () => { tempWeight.value = parseFloat(weight.value); showWeightPopup.value = true; };
-                const saveWeight = () => {
-                    const today = (new Date().getMonth() + 1) + '/' + new Date().getDate();
-                    weight.value = tempWeight.value; lastUpdateDate.value = today;
-                    weightHistory.value.unshift({ date: today, val: tempWeight.value }); syncWeightData(); showToast('已记录');
-                };
-                const openEditHistory = (index) => { historyEditData.index = index; historyEditData.val = weightHistory.value[index].val; historyEditData.date = weightHistory.value[index].date; showEditHistoryPopup.value = true; };
-                const confirmEditHistory = () => { weightHistory.value[historyEditData.index].val = parseFloat(historyEditData.val); syncWeightData(); showEditHistoryPopup.value = false; showToast('已修改'); };
-                const deleteHistoryItem = () => { showConfirmDialog({ message: '删除记录？' }).then(() => { weightHistory.value.splice(historyEditData.index, 1); syncWeightData(); showEditHistoryPopup.value = false; }); };
-                const syncWeightData = () => {
-                    if (weightHistory.value.length > 0) { weight.value = weightHistory.value[0].val; lastUpdateDate.value = weightHistory.value[0].date;
-                    } else { lastUpdateDate.value = '尚未记录'; }
-                    localStorage.setItem('user_weight', weight.value); localStorage.setItem('last_update', lastUpdateDate.value); localStorage.setItem('weight_history', JSON.stringify(weightHistory.value));
-                };
-                const toggleColor = (color) => { const idx = selectedColors.value.indexOf(color); if (idx > -1) selectedColors.value.splice(idx, 1); else { if (selectedColors.value.length >= 2) selectedColors.value.shift(); selectedColors.value.push(color); } };
-                const openAddMode = () => { isEditing.value = false; newLog.date = (new Date().getMonth() + 1) + '月' + new Date().getDate() + '日'; newLog.part = ''; newLog.detail = ''; selectedColors.value = ['#007aff']; showAddPopup.value = true; };
-                const editCard = (index) => { isEditing.value = true; editIndex.value = index; Object.assign(newLog, logs.value[index]); selectedColors.value = [...(logs.value[index].colors || [])]; showAddPopup.value = true; };
-                const saveWorkout = () => { newLog.colors = [...selectedColors.value]; if (isEditing.value) logs.value[editIndex.value] = { ...newLog }; else logs.value.unshift({ ...newLog }); localStorage.setItem('workout_logs', JSON.stringify(logs.value)); showAddPopup.value = false; showToast('已同步'); };
-                const deleteCard = () => { showConfirmDialog({ message: '删除记录？' }).then(() => { logs.value.splice(editIndex.value, 1); localStorage.setItem('workout_logs', JSON.stringify(logs.value)); showAddPopup.value = false; }); };
-                const triggerUpload = () => { const input = document.createElement('input'); input.type='file'; input.onchange=e=>{ const reader = new FileReader(); reader.onload=ev=>{ avatarImage.value=ev.target.result; localStorage.setItem('user_avatar', ev.target.result); }; reader.readAsDataURL(e.target.files[0]); }; input.click(); };
+    const COLOR_OPTIONS = [
+        '#007aff', '#32d74b', '#ff9f0a', '#ff375f', '#bf5af2',
+        '#5e5ce6', '#64d2ff', '#ffd60a', '#8e8e93', '#ffffff'
+    ];
 
-                return { weight, weightHistory, lastUpdateDate, tempWeight, showWeightPopup, saveWeight, openWeightManager, avatarImage, triggerUpload, logs, showAddPopup, newLog, saveWorkout, openAddMode, editCard, isEditing, deleteCard, colorOptions, selectedColors, toggleColor, showEditHistoryPopup, openEditHistory, historyEditData, confirmEditHistory, deleteHistoryItem };
-            }
-        }).use(vant).mount('#app');
+    const PART_PRESETS = [
+        { name: '胸肌', color: '#007aff', exercises: ['推胸', '卧推', '上斜卧推', '夹胸', '双杠臂屈伸'] },
+        { name: '背', color: '#ff9f0a', exercises: ['高位下拉', '坐姿划船', '引体向上', '杠铃划船', '直臂下压'] },
+        { name: '腿', color: '#64d2ff', exercises: ['深蹲', '抬腿', '曲腿', '小腿', '腿举', '罗马尼亚硬拉'] },
+        { name: '肩', color: '#32d74b', exercises: ['推举', '龙门架飞肩', '侧平举', '面拉', '蝴蝶机反向飞鸟'] },
+        { name: '手臂', color: '#bf5af2', exercises: ['二头弯举', '锤式弯举', '绳索下压', '颈后臂屈伸'] },
+        { name: '核心', color: '#ff375f', exercises: ['卷腹', '悬垂举腿', '平板支撑', '俄罗斯转体'] },
+        { name: '有氧', color: '#ffd60a', exercises: ['跑步机', '爬坡', '椭圆机', '划船机'] }
+    ];
+
+    // ==================== 日期工具 ====================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function toYMD(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function ymdToCN(ymd) {
+        if (!ymd) return '';
+        const parts = ymd.split('-');
+        if (parts.length !== 3) return ymd;
+        return `${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日`;
+    }
+
+    function ymdToSlash(ymd) {
+        if (!ymd) return '';
+        const parts = ymd.split('-');
+        if (parts.length !== 3) return ymd;
+        return `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}`;
+    }
+
+    function parseAnyDateToYMD(dateStr, isoDate) {
+        if (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+        if (!dateStr) return '';
+        const year = new Date().getFullYear();
+        let m = dateStr.match(/(\d{1,2})月(\d{1,2})日/);
+        if (m) return `${year}-${pad2(parseInt(m[1], 10))}-${pad2(parseInt(m[2], 10))}`;
+        m = dateStr.match(/(\d{1,2})\/(\d{1,2})/);
+        if (m) return `${year}-${pad2(parseInt(m[1], 10))}-${pad2(parseInt(m[2], 10))}`;
+        return '';
+    }
+
+    // ==================== 动作文本 <-> 结构化解析 ====================
+    function parseDetailToExercises(detail) {
+        if (!detail || !detail.trim()) return [];
+        const text = detail.trim();
+        // 兼容老记录里一行多个动作（如：深蹲 35 ✖ 10 ✖ 4 抬腿 100 ✖ 10 ✖ 4）或每行一个动作
+        const regex = /([^\d×✖xX*\n]+?)\s*(\d+(?:\.\d+)?)\s*[×✖xX*]\s*(\d+(?:\.\d+)?)\s*[×✖xX*]\s*(\d+(?:\.\d+)?)/g;
+        const result = [];
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+            result.push({
+                name: match[1].trim(),
+                weight: match[2],
+                reps: match[3],
+                sets: match[4]
+            });
+        }
+        if (result.length > 0) return result;
+        // 若是自由文本，按行保留为动作名
+        return text.split(/\n+/).map((line) => ({
+            name: line.trim(),
+            weight: '',
+            reps: '',
+            sets: ''
+        })).filter((x) => x.name);
+    }
+
+    function formatExercisesToDetail(exercises) {
+        return exercises
+            .filter((ex) => ex.name.trim() || ex.weight || ex.reps || ex.sets)
+            .map((ex) => {
+                const name = ex.name.trim();
+                const nums = [ex.weight, ex.reps, ex.sets].map((v) => String(v ?? '').trim()).filter(Boolean);
+                if (nums.length === 0) return name;
+                return `${name}${name ? ' ' : ''}${nums.join(' × ')}`;
+            })
+            .join('\n');
+    }
+
+    function countTotalSets(item) {
+        const list = Array.isArray(item.exercises) && item.exercises.length > 0
+            ? item.exercises
+            : parseDetailToExercises(item.detail);
+        let total = 0;
+        list.forEach((ex) => {
+            const s = parseInt(ex.sets, 10);
+            if (!Number.isNaN(s) && s > 0) total += s;
+        });
+        return total;
+    }
+
+    // ==================== 安全存储 ====================
+    function safeParseJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : fallback) : parsed;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function safeSetItem(key, value) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch {
+            showToast('本地存储空间不足，请更换更小的照片');
+            return false;
+        }
+    }
+
+    // ==================== 状态 ====================
+    const today = new Date();
+    const state = {
+        weight: parseFloat(localStorage.getItem('user_weight')) || 68.5,
+        weightGoal: parseFloat(localStorage.getItem('weight_goal')) || null,
+        weightHistory: safeParseJSON('weight_history', []),
+        lastUpdateDate: localStorage.getItem('last_update') || '尚未记录',
+        avatarImage: localStorage.getItem('user_avatar') || DEFAULT_AVATAR,
+        logs: safeParseJSON('workout_logs', []),
+
+        // 日历状态
+        calYear: today.getFullYear(),
+        calMonth: today.getMonth(), // 0-11
+        calCollapsed: false,
+        selectedYMD: null,
+
+        // 体重编辑状态
+        tempWeight: 68.5,
+        historyEditIndex: -1,
+
+        // 训练编辑状态
+        isEditing: false,
+        editIndex: -1,
+        selectedColors: ['#007aff'],
+        editExercises: []
     };
+
+    // ==================== DOM 引用 ====================
+    const el = {
+        weightBox: document.getElementById('weightBox'),
+        goalBadge: document.getElementById('goalBadge'),
+        weightValue: document.getElementById('weightValue'),
+        lastUpdateText: document.getElementById('lastUpdateText'),
+        goalDiffPill: document.getElementById('goalDiffPill'),
+        avatarBox: document.getElementById('avatarBox'),
+        avatarImg: document.getElementById('avatarImg'),
+
+        calPrevBtn: document.getElementById('calPrevBtn'),
+        calNextBtn: document.getElementById('calNextBtn'),
+        calMonthTitle: document.getElementById('calMonthTitle'),
+        calStatBadge: document.getElementById('calStatBadge'),
+        calModeBtn: document.getElementById('calModeBtn'),
+        calGrid: document.getElementById('calGrid'),
+
+        filterBar: document.getElementById('filterBar'),
+        filterBarText: document.getElementById('filterBarText'),
+        filterAddBtn: document.getElementById('filterAddBtn'),
+        filterClearBtn: document.getElementById('filterClearBtn'),
+        logsContainer: document.getElementById('logsContainer'),
+        plusBtn: document.getElementById('plusBtn'),
+
+        weightSheet: document.getElementById('weightSheet'),
+        directWeightInput: document.getElementById('directWeightInput'),
+        weightSlider: document.getElementById('weightSlider'),
+        weightDateInput: document.getElementById('weightDateInput'),
+        saveWeightBtn: document.getElementById('saveWeightBtn'),
+        goalWeightInput: document.getElementById('goalWeightInput'),
+        saveGoalBtn: document.getElementById('saveGoalBtn'),
+        sparklineCard: document.getElementById('sparklineCard'),
+        sparklineRange: document.getElementById('sparklineRange'),
+        sparklineSvg: document.getElementById('sparklineSvg'),
+        weightHistoryList: document.getElementById('weightHistoryList'),
+
+        editHistorySheet: document.getElementById('editHistorySheet'),
+        editHistoryTitle: document.getElementById('editHistoryTitle'),
+        historyWeightInput: document.getElementById('historyWeightInput'),
+        deleteHistoryBtn: document.getElementById('deleteHistoryBtn'),
+        confirmHistoryBtn: document.getElementById('confirmHistoryBtn'),
+
+        workoutSheet: document.getElementById('workoutSheet'),
+        workoutSheetTitle: document.getElementById('workoutSheetTitle'),
+        workoutDateInput: document.getElementById('workoutDateInput'),
+        copyLastBtn: document.getElementById('copyLastBtn'),
+        partChipRow: document.getElementById('partChipRow'),
+        partInput: document.getElementById('partInput'),
+        presetExerciseRow: document.getElementById('presetExerciseRow'),
+        exerciseList: document.getElementById('exerciseList'),
+        addExerciseBtn: document.getElementById('addExerciseBtn'),
+        colorGrid: document.getElementById('colorGrid'),
+        deleteWorkoutBtn: document.getElementById('deleteWorkoutBtn'),
+        saveWorkoutBtn: document.getElementById('saveWorkoutBtn'),
+
+        confirmOverlay: document.getElementById('confirmOverlay'),
+        confirmMsg: document.getElementById('confirmMsg'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        toastEl: document.getElementById('toastEl')
+    };
+
+    // ==================== Toast & 确认框 & 抽屉 ====================
+    let toastTimer = null;
+    function showToast(msg) {
+        el.toastEl.textContent = msg;
+        el.toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toastEl.classList.remove('show'), 1600);
+    }
+
+    let confirmResolver = null;
+    function openConfirm(msg) {
+        el.confirmMsg.textContent = msg;
+        el.confirmOverlay.classList.add('open');
+        return new Promise((resolve) => { confirmResolver = resolve; });
+    }
+
+    function closeConfirm(val) {
+        el.confirmOverlay.classList.remove('open');
+        if (confirmResolver) {
+            const fn = confirmResolver;
+            confirmResolver = null;
+            fn(val);
+        }
+    }
+
+    el.confirmCancelBtn.addEventListener('click', () => closeConfirm(false));
+    el.confirmOkBtn.addEventListener('click', () => closeConfirm(true));
+    el.confirmOverlay.addEventListener('click', (e) => {
+        if (e.target === el.confirmOverlay) closeConfirm(false);
+    });
+
+    function syncBodyLock() {
+        document.body.classList.toggle('modal-open', Boolean(document.querySelector('.sheet-overlay.open')));
+    }
+
+    function openSheet(sheet) {
+        sheet.classList.add('open');
+        syncBodyLock();
+    }
+
+    function closeSheet(sheet) {
+        sheet.classList.remove('open');
+        syncBodyLock();
+    }
+
+    document.querySelectorAll('.sheet-close').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.close);
+            if (target) closeSheet(target);
+        });
+    });
+
+    document.querySelectorAll('.sheet-overlay').forEach((ov) => {
+        ov.addEventListener('click', (e) => {
+            if (e.target === ov) closeSheet(ov);
+        });
+    });
+
+    // ==================== 渲染头部 ====================
+    function renderHeader() {
+        el.weightValue.textContent = state.weight;
+        el.lastUpdateText.textContent = state.lastUpdateDate;
+        el.avatarImg.src = state.avatarImage || DEFAULT_AVATAR;
+
+        if (state.weightGoal && !Number.isNaN(state.weightGoal)) {
+            el.goalBadge.textContent = `GOAL ${state.weightGoal} >`;
+            const diff = Math.round((state.weight - state.weightGoal) * 10) / 10;
+            if (diff === 0) {
+                el.goalDiffPill.textContent = '已达成目标';
+            } else if (diff > 0) {
+                el.goalDiffPill.textContent = `距目标 -${diff} KG`;
+            } else {
+                el.goalDiffPill.textContent = `距目标 +${Math.abs(diff)} KG`;
+            }
+            el.goalDiffPill.classList.remove('hidden');
+        } else {
+            el.goalBadge.textContent = 'GOAL >';
+            el.goalDiffPill.classList.add('hidden');
+        }
+    }
+
+    // ==================== 渲染日历 ====================
+    function buildDateIndex() {
+        const workoutMap = new Map(); // ymd -> Set(colors)
+        const weightSet = new Set();
+
+        state.logs.forEach((item) => {
+            const ymd = parseAnyDateToYMD(item.date, item.isoDate);
+            if (!ymd) return;
+            if (!workoutMap.has(ymd)) workoutMap.set(ymd, []);
+            const colors = (Array.isArray(item.colors) && item.colors.length > 0) ? item.colors : ['#007aff'];
+            const list = workoutMap.get(ymd);
+            colors.forEach((c) => {
+                if (list.length < 3 && !list.includes(c)) list.push(c);
+            });
+        });
+
+        state.weightHistory.forEach((h) => {
+            const ymd = parseAnyDateToYMD(h.date, h.isoDate);
+            if (ymd) weightSet.add(ymd);
+        });
+
+        return { workoutMap, weightSet };
+    }
+
+    function renderCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        el.calMonthTitle.textContent = `${y}年${m + 1}月`;
+        el.calModeBtn.textContent = state.calCollapsed ? '展开' : '收起';
+
+        const { workoutMap, weightSet } = buildDateIndex();
+        const todayYMD = toYMD(new Date());
+        const monthPrefix = `${y}-${pad2(m + 1)}-`;
+
+        // 统计本月训练天数
+        let trainedDays = 0;
+        workoutMap.forEach((_, key) => {
+            if (key.startsWith(monthPrefix)) trainedDays++;
+        });
+        el.calStatBadge.textContent = `本月 ${trainedDays} 天`;
+
+        el.calGrid.textContent = '';
+        const frag = document.createDocumentFragment();
+
+        const firstDay = new Date(y, m, 1);
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        // 周一为第一列 (0=一 ... 6=日)
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        let cells = [];
+        for (let i = 0; i < startOffset; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+        // 收起模式：只显示选中日期所在周（或今天所在周，或第一周）
+        if (state.calCollapsed) {
+            let focusDay = 1;
+            if (state.selectedYMD && state.selectedYMD.startsWith(monthPrefix)) {
+                focusDay = parseInt(state.selectedYMD.slice(8, 10), 10);
+            } else if (todayYMD.startsWith(monthPrefix)) {
+                focusDay = parseInt(todayYMD.slice(8, 10), 10);
+            }
+            const focusIdx = startOffset + focusDay - 1;
+            const rowStart = Math.floor(focusIdx / 7) * 7;
+            cells = cells.slice(rowStart, rowStart + 7);
+            while (cells.length < 7) cells.push(null);
+        }
+
+        cells.forEach((dayNum) => {
+            const cell = document.createElement('div');
+            if (!dayNum) {
+                cell.className = 'cal-day empty';
+                frag.appendChild(cell);
+                return;
+            }
+            const ymd = `${y}-${pad2(m + 1)}-${pad2(dayNum)}`;
+            cell.className = 'cal-day';
+            if (ymd === todayYMD) cell.classList.add('today');
+            if (ymd === state.selectedYMD) cell.classList.add('selected');
+
+            const numEl = document.createElement('div');
+            numEl.className = 'day-num';
+            numEl.textContent = dayNum;
+            cell.appendChild(numEl);
+
+            const dotsWrap = document.createElement('div');
+            dotsWrap.className = 'cal-dots';
+            const colors = workoutMap.get(ymd) || [];
+            colors.forEach((c) => {
+                const dot = document.createElement('span');
+                dot.className = 'cal-dot';
+                dot.style.background = c;
+                dotsWrap.appendChild(dot);
+            });
+            cell.appendChild(dotsWrap);
+
+            if (weightSet.has(ymd)) {
+                const wm = document.createElement('span');
+                wm.className = 'cal-weight-mark';
+                cell.appendChild(wm);
+            }
+
+            cell.addEventListener('click', () => {
+                state.selectedYMD = (state.selectedYMD === ymd) ? null : ymd;
+                renderCalendar();
+                renderLogs();
+            });
+
+            frag.appendChild(cell);
+        });
+
+        el.calGrid.appendChild(frag);
+    }
+
+    el.calPrevBtn.addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        renderCalendar();
+    });
+
+    el.calNextBtn.addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        renderCalendar();
+    });
+
+    el.calModeBtn.addEventListener('click', () => {
+        state.calCollapsed = !state.calCollapsed;
+        renderCalendar();
+    });
+
+    el.filterClearBtn.addEventListener('click', () => {
+        state.selectedYMD = null;
+        renderCalendar();
+        renderLogs();
+    });
+
+    el.filterAddBtn.addEventListener('click', () => {
+        openAddWorkout(state.selectedYMD || toYMD(new Date()));
+    });
+
+    // ==================== 渲染训练卡片 ====================
+    function renderLogs() {
+        el.logsContainer.textContent = '';
+
+        const indexed = state.logs.map((item, idx) => ({ item, idx }));
+        const filtered = state.selectedYMD
+            ? indexed.filter(({ item }) => parseAnyDateToYMD(item.date, item.isoDate) === state.selectedYMD)
+            : indexed;
+
+        if (state.selectedYMD) {
+            el.filterBarText.textContent = `${ymdToCN(state.selectedYMD)} · ${filtered.length} 条记录`;
+            el.filterBar.classList.remove('hidden');
+        } else {
+            el.filterBar.classList.add('hidden');
+        }
+
+        if (filtered.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = state.selectedYMD
+                ? `${ymdToCN(state.selectedYMD)} 还没有训练记录`
+                : '还没有训练记录，点击右下角 + 开始记录';
+            if (state.selectedYMD) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `+ 补记 ${ymdToCN(state.selectedYMD)}`;
+                btn.addEventListener('click', () => openAddWorkout(state.selectedYMD));
+                empty.appendChild(document.createElement('br'));
+                empty.appendChild(btn);
+            }
+            el.logsContainer.appendChild(empty);
+            return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(({ item, idx }) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.addEventListener('click', () => openEditWorkout(idx));
+
+            const stripe = document.createElement('div');
+            stripe.className = 'card-stripe';
+            const colors = (Array.isArray(item.colors) && item.colors.length > 0) ? item.colors : ['#007aff'];
+            colors.forEach((c) => {
+                const seg = document.createElement('div');
+                seg.className = 'stripe-segment';
+                seg.style.background = c;
+                stripe.appendChild(seg);
+            });
+
+            const content = document.createElement('div');
+            content.className = 'card-content';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'card-top-row';
+
+            const dateEl = document.createElement('div');
+            dateEl.className = 'card-date';
+            dateEl.textContent = item.date || '';
+            topRow.appendChild(dateEl);
+
+            const sets = countTotalSets(item);
+            if (sets > 0) {
+                const badge = document.createElement('div');
+                badge.className = 'card-sets-badge';
+                badge.textContent = `共 ${sets} 组`;
+                topRow.appendChild(badge);
+            }
+
+            const partEl = document.createElement('div');
+            partEl.className = 'card-part';
+            partEl.textContent = item.part || '';
+
+            const detailEl = document.createElement('div');
+            detailEl.className = 'card-detail';
+            detailEl.textContent = item.detail || '';
+
+            content.append(topRow, partEl, detailEl);
+            card.append(stripe, content);
+            frag.appendChild(card);
+        });
+
+        el.logsContainer.appendChild(frag);
+    }
+
+    // ==================== 体重管理逻辑 ====================
+    function setTempWeight(val) {
+        const clamped = Math.max(30, Math.min(200, Math.round(val * 10) / 10));
+        state.tempWeight = clamped;
+        el.directWeightInput.value = clamped;
+        const sliderVal = Math.max(40, Math.min(150, clamped));
+        el.weightSlider.value = String(sliderVal);
+        const pct = ((sliderVal - 40) / (150 - 40)) * 100;
+        el.weightSlider.style.background = `linear-gradient(to right, #fff 0%, #fff ${pct}%, #2c2c2e ${pct}%, #2c2c2e 100%)`;
+    }
+
+    function renderSparkline() {
+        const recent = state.weightHistory.slice(0, 14).reverse();
+        if (recent.length < 2) {
+            el.sparklineCard.classList.add('hidden');
+            return;
+        }
+        el.sparklineCard.classList.remove('hidden');
+        const vals = recent.map((x) => parseFloat(x.val)).filter((v) => !Number.isNaN(v));
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = Math.max(0.5, maxV - minV);
+        el.sparklineRange.textContent = `${minV} – ${maxV} KG`;
+
+        const w = 300, h = 72, padX = 10, padY = 12;
+        const pts = vals.map((v, i) => {
+            const x = padX + (i / (vals.length - 1)) * (w - padX * 2);
+            const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+            return [x.toFixed(1), y.toFixed(1)];
+        });
+        const poly = pts.map((p) => p.join(',')).join(' ');
+        const last = pts[pts.length - 1];
+
+        el.sparklineSvg.innerHTML =
+            `<polyline fill="none" stroke="#32d74b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` +
+            pts.map((p, idx) =>
+                `<circle cx="${p[0]}" cy="${p[1]}" r="${idx === pts.length - 1 ? 4 : 2.3}" fill="${idx === pts.length - 1 ? '#fff' : '#32d74b'}" />`
+            ).join('');
+    }
+
+    function renderWeightHistory() {
+        el.weightHistoryList.textContent = '';
+        const frag = document.createDocumentFragment();
+
+        state.weightHistory.forEach((h, i) => {
+            const row = document.createElement('div');
+            row.className = 'history-item';
+            row.addEventListener('click', () => openEditHistory(i));
+
+            const d = document.createElement('span');
+            d.className = 'h-date';
+            d.textContent = h.date;
+
+            const right = document.createElement('div');
+            right.className = 'h-right';
+
+            const prev = state.weightHistory[i + 1];
+            if (prev) {
+                const delta = Math.round((parseFloat(h.val) - parseFloat(prev.val)) * 10) / 10;
+                const deltaEl = document.createElement('span');
+                deltaEl.className = 'h-delta ' + (delta < 0 ? 'down' : (delta > 0 ? 'up' : 'flat'));
+                deltaEl.textContent = delta > 0 ? `+${delta}` : (delta === 0 ? '持平' : `${delta}`);
+                right.appendChild(deltaEl);
+            }
+
+            const v = document.createElement('span');
+            v.className = 'h-val';
+            v.textContent = h.val;
+            const u = document.createElement('span');
+            u.className = 'h-unit';
+            u.textContent = 'KG';
+            v.appendChild(u);
+
+            right.appendChild(v);
+            row.append(d, right);
+            frag.appendChild(row);
+        });
+
+        el.weightHistoryList.appendChild(frag);
+        renderSparkline();
+    }
+
+    function syncWeightData() {
+        if (state.weightHistory.length > 0) {
+            state.weight = state.weightHistory[0].val;
+            state.lastUpdateDate = state.weightHistory[0].date;
+        } else {
+            state.lastUpdateDate = '尚未记录';
+        }
+        safeSetItem('user_weight', String(state.weight));
+        safeSetItem('last_update', state.lastUpdateDate);
+        safeSetItem('weight_history', JSON.stringify(state.weightHistory));
+        renderHeader();
+        renderWeightHistory();
+        renderCalendar();
+    }
+
+    el.weightBox.addEventListener('click', () => {
+        setTempWeight(parseFloat(state.weight) || 68.5);
+        el.weightDateInput.value = toYMD(new Date());
+        el.goalWeightInput.value = state.weightGoal || '';
+        renderWeightHistory();
+        openSheet(el.weightSheet);
+    });
+
+    el.weightSlider.addEventListener('input', (e) => {
+        setTempWeight(parseFloat(e.target.value));
+    });
+
+    el.directWeightInput.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v)) {
+            state.tempWeight = Math.round(v * 10) / 10;
+            const sv = Math.max(40, Math.min(150, state.tempWeight));
+            el.weightSlider.value = String(sv);
+            const pct = ((sv - 40) / (150 - 40)) * 100;
+            el.weightSlider.style.background = `linear-gradient(to right, #fff 0%, #fff ${pct}%, #2c2c2e ${pct}%, #2c2c2e 100%)`;
+        }
+    });
+
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const delta = parseFloat(btn.dataset.step);
+            const cur = parseFloat(el.directWeightInput.value);
+            setTempWeight((Number.isNaN(cur) ? state.tempWeight : cur) + delta);
+        });
+    });
+
+    el.saveWeightBtn.addEventListener('click', () => {
+        const val = parseFloat(el.directWeightInput.value);
+        if (Number.isNaN(val) || val <= 0 || val > 300) {
+            showToast('请输入有效体重');
+            return;
+        }
+        const rounded = Math.round(val * 10) / 10;
+        const isoDate = el.weightDateInput.value || toYMD(new Date());
+        const slashDate = ymdToSlash(isoDate);
+        // 若同一天已有记录，直接更新该条避免重复堆积
+        const existingIdx = state.weightHistory.findIndex((h) => parseAnyDateToYMD(h.date, h.isoDate) === isoDate);
+        if (existingIdx > -1) {
+            state.weightHistory[existingIdx] = { date: slashDate, isoDate, val: rounded };
+        } else {
+            state.weightHistory.unshift({ date: slashDate, isoDate, val: rounded });
+        }
+        syncWeightData();
+        showToast('体重已记录');
+    });
+
+    el.saveGoalBtn.addEventListener('click', () => {
+        const raw = el.goalWeightInput.value.trim();
+        if (!raw) {
+            state.weightGoal = null;
+            localStorage.removeItem('weight_goal');
+            renderHeader();
+            showToast('已清除目标');
+            return;
+        }
+        const val = parseFloat(raw);
+        if (Number.isNaN(val) || val <= 0 || val > 300) {
+            showToast('请输入有效目标体重');
+            return;
+        }
+        state.weightGoal = Math.round(val * 10) / 10;
+        safeSetItem('weight_goal', String(state.weightGoal));
+        renderHeader();
+        showToast(`目标已设为 ${state.weightGoal} KG`);
+    });
+
+    function openEditHistory(index) {
+        const item = state.weightHistory[index];
+        if (!item) return;
+        state.historyEditIndex = index;
+        el.editHistoryTitle.textContent = `编辑记录 (${item.date})`;
+        el.historyWeightInput.value = item.val;
+        openSheet(el.editHistorySheet);
+    }
+
+    el.confirmHistoryBtn.addEventListener('click', () => {
+        const val = parseFloat(el.historyWeightInput.value);
+        if (Number.isNaN(val) || val <= 0 || val > 300) {
+            showToast('请输入有效体重');
+            return;
+        }
+        if (state.weightHistory[state.historyEditIndex]) {
+            state.weightHistory[state.historyEditIndex].val = Math.round(val * 10) / 10;
+            syncWeightData();
+            closeSheet(el.editHistorySheet);
+            showToast('已修改');
+        }
+    });
+
+    el.deleteHistoryBtn.addEventListener('click', async () => {
+        const ok = await openConfirm('删除这条体重记录？');
+        if (!ok) return;
+        state.weightHistory.splice(state.historyEditIndex, 1);
+        syncWeightData();
+        closeSheet(el.editHistorySheet);
+        showToast('已删除');
+    });
+
+    // ==================== 训练录入器逻辑 ====================
+    function getActivePartNames() {
+        return el.partInput.value.trim().split(/\s+/).filter(Boolean);
+    }
+
+    function updateCopyLastButton() {
+        const partText = el.partInput.value.trim();
+        if (!partText || state.isEditing) {
+            el.copyLastBtn.classList.add('hidden');
+            return;
+        }
+        const keywords = partText.split(/\s+/).filter(Boolean);
+        const match = state.logs.find((log) =>
+            log.part && keywords.some((kw) => log.part.includes(kw))
+        );
+        if (match) {
+            el.copyLastBtn.classList.remove('hidden');
+            el.copyLastBtn.dataset.matchIdx = String(state.logs.indexOf(match));
+        } else {
+            el.copyLastBtn.classList.add('hidden');
+        }
+    }
+
+    function renderPartChips() {
+        el.partChipRow.textContent = '';
+        const activeNames = getActivePartNames();
+        const frag = document.createDocumentFragment();
+
+        PART_PRESETS.forEach((p) => {
+            const isActive = activeNames.includes(p.name);
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip' + (isActive ? ' active' : '');
+
+            const dot = document.createElement('span');
+            dot.className = 'chip-dot';
+            dot.style.background = p.color;
+            chip.appendChild(dot);
+            chip.appendChild(document.createTextNode(p.name));
+
+            chip.addEventListener('click', () => {
+                const list = getActivePartNames();
+                const idx = list.indexOf(p.name);
+                if (idx > -1) {
+                    list.splice(idx, 1);
+                } else {
+                    list.push(p.name);
+                    // 自动联动该部位代表色（最多保留2个）
+                    if (!state.selectedColors.includes(p.color)) {
+                        if (state.selectedColors.length >= 2) state.selectedColors.shift();
+                        state.selectedColors.push(p.color);
+                    }
+                }
+                el.partInput.value = list.join(' ');
+                renderPartChips();
+                renderPresetExercises();
+                renderColorGrid();
+                updateCopyLastButton();
+            });
+
+            frag.appendChild(chip);
+        });
+
+        el.partChipRow.appendChild(frag);
+    }
+
+    function renderPresetExercises() {
+        el.presetExerciseRow.textContent = '';
+        const activeNames = getActivePartNames();
+        let pool = [];
+        PART_PRESETS.forEach((p) => {
+            if (activeNames.some((n) => n.includes(p.name) || p.name.includes(n))) {
+                pool.push(...p.exercises);
+            }
+        });
+        if (pool.length === 0) {
+            pool = ['推胸', '卧推', '深蹲', '高位下拉', '推举', '侧平举', '二头弯举'];
+        }
+        pool = [...new Set(pool)].slice(0, 10);
+
+        const frag = document.createDocumentFragment();
+        pool.forEach((name) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-chip';
+            btn.textContent = `+ ${name}`;
+            btn.addEventListener('click', () => {
+                // 如果最后一行是空的，直接填入；否则新增一行
+                const last = state.editExercises[state.editExercises.length - 1];
+                if (last && !last.name && !last.weight && !last.reps && !last.sets) {
+                    last.name = name;
+                } else {
+                    state.editExercises.push({ name, weight: '', reps: '10', sets: '4' });
+                }
+                renderExerciseList();
+            });
+            frag.appendChild(btn);
+        });
+        el.presetExerciseRow.appendChild(frag);
+    }
+
+    function renderExerciseList() {
+        el.exerciseList.textContent = '';
+        const frag = document.createDocumentFragment();
+
+        state.editExercises.forEach((ex, idx) => {
+            const row = document.createElement('div');
+            row.className = 'ex-row';
+
+            const top = document.createElement('div');
+            top.className = 'ex-row-top';
+
+            const nameInput = document.createElement('input');
+            nameInput.className = 'ex-name-input';
+            nameInput.type = 'text';
+            nameInput.placeholder = '动作名称（如 深蹲 / 卧推）';
+            nameInput.value = ex.name;
+            nameInput.addEventListener('input', (e) => { ex.name = e.target.value; });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'ex-remove-btn';
+            removeBtn.type = 'button';
+            removeBtn.textContent = '×';
+            removeBtn.addEventListener('click', () => {
+                state.editExercises.splice(idx, 1);
+                if (state.editExercises.length === 0) {
+                    state.editExercises.push({ name: '', weight: '', reps: '', sets: '' });
+                }
+                renderExerciseList();
+            });
+
+            top.append(nameInput, removeBtn);
+
+            const metrics = document.createElement('div');
+            metrics.className = 'ex-metrics';
+
+            function makeMetric(label, key, placeholder, inputmode) {
+                const box = document.createElement('div');
+                box.className = 'ex-metric-box';
+                const sp = document.createElement('span');
+                sp.textContent = label;
+                const inp = document.createElement('input');
+                inp.type = 'number';
+                inp.step = key === 'weight' ? '0.5' : '1';
+                inp.inputMode = inputmode;
+                inp.placeholder = placeholder;
+                inp.value = ex[key];
+                inp.addEventListener('input', (e) => { ex[key] = e.target.value; });
+                box.append(sp, inp);
+                return box;
+            }
+
+            const x1 = document.createElement('span');
+            x1.className = 'ex-x';
+            x1.textContent = '×';
+            const x2 = document.createElement('span');
+            x2.className = 'ex-x';
+            x2.textContent = '×';
+
+            metrics.append(
+                makeMetric('重量', 'weight', '0', 'decimal'),
+                x1,
+                makeMetric('次数', 'reps', '12', 'numeric'),
+                x2,
+                makeMetric('组数', 'sets', '4', 'numeric')
+            );
+
+            row.append(top, metrics);
+            frag.appendChild(row);
+        });
+
+        el.exerciseList.appendChild(frag);
+    }
+
+    function renderColorGrid() {
+        el.colorGrid.textContent = '';
+        const frag = document.createDocumentFragment();
+        COLOR_OPTIONS.forEach((color) => {
+            const dot = document.createElement('div');
+            dot.className = 'color-block' + (state.selectedColors.includes(color) ? ' active' : '');
+            dot.style.background = color;
+            dot.addEventListener('click', () => {
+                const idx = state.selectedColors.indexOf(color);
+                if (idx > -1) {
+                    state.selectedColors.splice(idx, 1);
+                } else {
+                    if (state.selectedColors.length >= 2) state.selectedColors.shift();
+                    state.selectedColors.push(color);
+                }
+                renderColorGrid();
+            });
+            frag.appendChild(dot);
+        });
+        el.colorGrid.appendChild(frag);
+    }
+
+    el.partInput.addEventListener('input', () => {
+        renderPartChips();
+        renderPresetExercises();
+        updateCopyLastButton();
+    });
+
+    el.copyLastBtn.addEventListener('click', () => {
+        const idx = parseInt(el.copyLastBtn.dataset.matchIdx, 10);
+        const src = state.logs[idx];
+        if (!src) return;
+        const parsed = (Array.isArray(src.exercises) && src.exercises.length > 0)
+            ? src.exercises.map((x) => ({ ...x }))
+            : parseDetailToExercises(src.detail);
+        if (parsed.length > 0) {
+            state.editExercises = parsed;
+            renderExerciseList();
+            showToast('已载入上次动作');
+        }
+    });
+
+    el.addExerciseBtn.addEventListener('click', () => {
+        state.editExercises.push({ name: '', weight: '', reps: '', sets: '' });
+        renderExerciseList();
+    });
+
+    function openAddWorkout(targetYMD) {
+        const iso = targetYMD || toYMD(new Date());
+        state.isEditing = false;
+        state.editIndex = -1;
+        el.workoutSheetTitle.textContent = 'RECORD WORKOUT';
+        el.workoutDateInput.value = iso;
+        el.partInput.value = '';
+        state.selectedColors = ['#007aff'];
+        state.editExercises = [{ name: '', weight: '', reps: '', sets: '' }];
+        el.deleteWorkoutBtn.classList.add('hidden');
+
+        renderPartChips();
+        renderPresetExercises();
+        renderExerciseList();
+        renderColorGrid();
+        updateCopyLastButton();
+        openSheet(el.workoutSheet);
+    }
+
+    function openEditWorkout(index) {
+        const item = state.logs[index];
+        if (!item) return;
+        state.isEditing = true;
+        state.editIndex = index;
+        el.workoutSheetTitle.textContent = 'EDIT WORKOUT';
+        el.workoutDateInput.value = parseAnyDateToYMD(item.date, item.isoDate) || toYMD(new Date());
+        el.partInput.value = item.part || '';
+        state.selectedColors = (Array.isArray(item.colors) && item.colors.length > 0) ? [...item.colors] : ['#007aff'];
+        const parsed = (Array.isArray(item.exercises) && item.exercises.length > 0)
+            ? item.exercises.map((x) => ({ ...x }))
+            : parseDetailToExercises(item.detail);
+        state.editExercises = parsed.length > 0 ? parsed : [{ name: '', weight: '', reps: '', sets: '' }];
+        el.deleteWorkoutBtn.classList.remove('hidden');
+
+        renderPartChips();
+        renderPresetExercises();
+        renderExerciseList();
+        renderColorGrid();
+        updateCopyLastButton();
+        openSheet(el.workoutSheet);
+    }
+
+    el.plusBtn.addEventListener('click', () => openAddWorkout(state.selectedYMD || toYMD(new Date())));
+
+    el.saveWorkoutBtn.addEventListener('click', () => {
+        const part = el.partInput.value.trim();
+        const cleanedExercises = state.editExercises
+            .map((ex) => ({
+                name: String(ex.name || '').trim(),
+                weight: String(ex.weight || '').trim(),
+                reps: String(ex.reps || '').trim(),
+                sets: String(ex.sets || '').trim()
+            }))
+            .filter((ex) => ex.name || ex.weight || ex.reps || ex.sets);
+
+        const detail = formatExercisesToDetail(cleanedExercises);
+        if (!part && !detail) {
+            showToast('请至少填写部位或一个动作');
+            return;
+        }
+
+        const isoDate = el.workoutDateInput.value || toYMD(new Date());
+        const entry = {
+            date: ymdToCN(isoDate),
+            isoDate,
+            part: part || '训练记录',
+            detail,
+            exercises: cleanedExercises,
+            colors: state.selectedColors.length > 0 ? [...state.selectedColors] : ['#007aff']
+        };
+
+        if (state.isEditing && state.editIndex >= 0) {
+            state.logs[state.editIndex] = entry;
+        } else {
+            state.logs.unshift(entry);
+        }
+
+        // 按日期从新到旧排一下序，补记历史日期时自动归位
+        state.logs.sort((a, b) => {
+            const da = parseAnyDateToYMD(a.date, a.isoDate) || '0000-00-00';
+            const db = parseAnyDateToYMD(b.date, b.isoDate) || '0000-00-00';
+            return db.localeCompare(da);
+        });
+
+        if (safeSetItem('workout_logs', JSON.stringify(state.logs))) {
+            renderCalendar();
+            renderLogs();
+            closeSheet(el.workoutSheet);
+            showToast('已保存');
+        }
+    });
+
+    el.deleteWorkoutBtn.addEventListener('click', async () => {
+        const ok = await openConfirm('删除这条训练记录？');
+        if (!ok) return;
+        state.logs.splice(state.editIndex, 1);
+        safeSetItem('workout_logs', JSON.stringify(state.logs));
+        renderCalendar();
+        renderLogs();
+        closeSheet(el.workoutSheet);
+        showToast('已删除');
+    });
+
+    // ==================== 照片上传自动压缩 ====================
+    function compressImage(file, maxSize, quality) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = reject;
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onerror = reject;
+                img.onload = () => {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const w = Math.max(1, Math.round(img.width * scale));
+                    const h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    el.avatarBox.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImage(file, 480, 0.82);
+                if (safeSetItem('user_avatar', compressed)) {
+                    state.avatarImage = compressed;
+                    renderHeader();
+                    showToast('照片已更新');
+                }
+            } catch {
+                showToast('图片读取失败');
+            }
+        });
+        input.click();
+    });
+
+    // ==================== 首次同步立即渲染 ====================
+    renderHeader();
+    renderCalendar();
+    renderLogs();
+})();
 </script>
 </body>
 </html>
