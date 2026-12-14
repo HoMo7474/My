@@ -307,6 +307,17 @@
             font-weight: 900;
         }
 
+        .cal-day.future {
+            opacity: 0.25;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .cal-nav-btn:disabled {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
         .cal-dots {
             display: flex;
             gap: 3px;
@@ -1805,6 +1816,10 @@
             while (cells.length < 7) cells.push(null);
         }
 
+        const nowDate = new Date();
+        const isCurrentOrFutureMonth = (y > nowDate.getFullYear()) || (y === nowDate.getFullYear() && m >= nowDate.getMonth());
+        el.calNextBtn.disabled = isCurrentOrFutureMonth;
+
         cells.forEach((dayNum) => {
             const cell = document.createElement('div');
             if (!dayNum) {
@@ -1813,9 +1828,11 @@
                 return;
             }
             const ymd = `${y}-${pad2(m + 1)}-${pad2(dayNum)}`;
+            const isFuture = ymd > todayYMD;
             cell.className = 'cal-day';
+            if (isFuture) cell.classList.add('future');
             if (ymd === todayYMD) cell.classList.add('today');
-            if (ymd === state.selectedYMD) cell.classList.add('selected');
+            if (ymd === state.selectedYMD && !isFuture) cell.classList.add('selected');
 
             const numEl = document.createElement('div');
             numEl.className = 'day-num';
@@ -1839,11 +1856,13 @@
                 cell.appendChild(wm);
             }
 
-            cell.addEventListener('click', () => {
-                state.selectedYMD = (state.selectedYMD === ymd) ? null : ymd;
-                renderCalendar();
-                renderLogs();
-            });
+            if (!isFuture) {
+                cell.addEventListener('click', () => {
+                    state.selectedYMD = (state.selectedYMD === ymd) ? null : ymd;
+                    renderCalendar();
+                    renderLogs();
+                });
+            }
 
             frag.appendChild(cell);
         });
@@ -1887,8 +1906,12 @@
             ? indexed.filter(({ item }) => parseAnyDateToYMD(item.date, item.isoDate) === state.selectedYMD)
             : indexed;
 
+        const todayYMD = toYMD(new Date());
+        const isToday = state.selectedYMD === todayYMD;
+
         if (state.selectedYMD) {
-            el.filterBarText.textContent = `${ymdToCN(state.selectedYMD)} · ${filtered.length} 条记录`;
+            el.filterBarText.textContent = `${isToday ? '今天' : ymdToCN(state.selectedYMD)} · ${filtered.length} 条记录`;
+            el.filterAddBtn.textContent = isToday ? '+ 记录今天' : '+ 补记这天';
             el.filterBar.classList.remove('hidden');
         } else {
             el.filterBar.classList.add('hidden');
@@ -1898,12 +1921,12 @@
             const empty = document.createElement('div');
             empty.className = 'empty-state';
             empty.textContent = state.selectedYMD
-                ? `${ymdToCN(state.selectedYMD)} 还没有训练记录`
+                ? (isToday ? '今天还没有训练记录' : `${ymdToCN(state.selectedYMD)} 还没有训练记录`)
                 : '还没有训练记录，点击右下角 + 开始记录';
             if (state.selectedYMD) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.textContent = `+ 补记 ${ymdToCN(state.selectedYMD)}`;
+                btn.textContent = isToday ? '+ 记录今天' : `+ 补记 ${ymdToCN(state.selectedYMD)}`;
                 btn.addEventListener('click', () => openAddWorkout(state.selectedYMD));
                 empty.appendChild(document.createElement('br'));
                 empty.appendChild(btn);
@@ -2061,8 +2084,10 @@
     }
 
     el.weightBox.addEventListener('click', () => {
+        const todayYMD = toYMD(new Date());
         setTempWeight(parseFloat(state.weight) || 68.5);
-        el.weightDateInput.value = toYMD(new Date());
+        el.weightDateInput.max = todayYMD;
+        el.weightDateInput.value = todayYMD;
         el.goalWeightInput.value = state.weightGoal || '';
         renderWeightHistory();
         openSheet(el.weightSheet);
@@ -2098,7 +2123,12 @@
             return;
         }
         const rounded = Math.round(val * 10) / 10;
-        const isoDate = el.weightDateInput.value || toYMD(new Date());
+        const todayYMD = toYMD(new Date());
+        const isoDate = el.weightDateInput.value || todayYMD;
+        if (isoDate > todayYMD) {
+            showToast('不能记录未来的日期');
+            return;
+        }
         const slashDate = ymdToSlash(isoDate);
         // 若同一天已有记录，直接更新该条避免重复堆积
         const existingIdx = state.weightHistory.findIndex((h) => parseAnyDateToYMD(h.date, h.isoDate) === isoDate);
@@ -2385,10 +2415,12 @@
     });
 
     function openAddWorkout(targetYMD) {
-        const iso = targetYMD || toYMD(new Date());
+        const todayYMD = toYMD(new Date());
+        const iso = (targetYMD && targetYMD <= todayYMD) ? targetYMD : todayYMD;
         state.isEditing = false;
         state.editIndex = -1;
         el.workoutSheetTitle.textContent = 'RECORD WORKOUT';
+        el.workoutDateInput.max = todayYMD;
         el.workoutDateInput.value = iso;
         el.partInput.value = '';
         state.selectedColors = ['#007aff'];
@@ -2409,7 +2441,9 @@
         state.isEditing = true;
         state.editIndex = index;
         el.workoutSheetTitle.textContent = 'EDIT WORKOUT';
-        el.workoutDateInput.value = parseAnyDateToYMD(item.date, item.isoDate) || toYMD(new Date());
+        const todayYMD = toYMD(new Date());
+        el.workoutDateInput.max = todayYMD;
+        el.workoutDateInput.value = parseAnyDateToYMD(item.date, item.isoDate) || todayYMD;
         el.partInput.value = item.part || '';
         state.selectedColors = (Array.isArray(item.colors) && item.colors.length > 0) ? [...item.colors] : ['#007aff'];
         const parsed = (Array.isArray(item.exercises) && item.exercises.length > 0)
@@ -2445,7 +2479,12 @@
             return;
         }
 
-        const isoDate = el.workoutDateInput.value || toYMD(new Date());
+        const todayYMD = toYMD(new Date());
+        const isoDate = el.workoutDateInput.value || todayYMD;
+        if (isoDate > todayYMD) {
+            showToast('不能记录未来的日期');
+            return;
+        }
         const entry = {
             date: ymdToCN(isoDate),
             isoDate,

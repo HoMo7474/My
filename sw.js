@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'gym-pro-v5';
+﻿const CACHE_NAME = 'gym-pro-v6';
 const ASSETS = [
     './',
     './index.html',
@@ -42,4 +42,5 @@ self.addEventListener('fetch', (event) => {
         })
     );
 });
+
 
